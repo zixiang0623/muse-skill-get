@@ -45,7 +45,7 @@ def download_tree(repo, path, dest):
     return count
 
 def cmd_get(args):
-    if args.name == "--all":
+    if args.all:
         index = json.loads(fetch(INDEX_URL))
         ok = skip = fail = 0
         for i, x in enumerate(index, 1):
@@ -99,7 +99,7 @@ def cmd_list(args):
 def main():
     p = argparse.ArgumentParser(prog="skill")
     sub = p.add_subparsers(dest="cmd", required=True)
-    g = sub.add_parser("get"); g.add_argument("name"); g.add_argument("--dir", default=str(DEFAULT_DIR)); g.add_argument("--force", action="store_true"); g.set_defaults(fn=cmd_get)
+    g = sub.add_parser("get"); g.add_argument("name", nargs="?", default=""); g.add_argument("--all", action="store_true"); g.add_argument("--dir", default=str(DEFAULT_DIR)); g.add_argument("--force", action="store_true"); g.set_defaults(fn=cmd_get)
     s = sub.add_parser("search"); s.add_argument("keyword"); s.set_defaults(fn=cmd_search)
     l = sub.add_parser("list"); l.add_argument("--dir", default=str(DEFAULT_DIR)); l.set_defaults(fn=cmd_list)
     args = p.parse_args()
