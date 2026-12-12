@@ -52,7 +52,7 @@ def cmd_get(args):
             dest = pathlib.Path(args.dir).expanduser() / x["name"]
             if dest.exists() and not args.force:
                 return "skip"
-            for repo, bases in SOURCES:
+            for repo, bases in [("aicodedecode/awesome-muse-skills", ["skills-imported", "skills"]), ("zixiang0623/muse-skill-get", ["skills"])]:
                 for base in bases:
                     try:
                         data = fetch(f"https://raw.githubusercontent.com/{repo}/main/{base}/{x['name']}/SKILL.md")
@@ -62,7 +62,7 @@ def cmd_get(args):
                     except Exception:
                         pass
             return "fail"
-        with ThreadPoolExecutor(max_workers=16) as ex:
+        with ThreadPoolExecutor(max_workers=64) as ex:
             results = list(ex.map(one, index))
         ok, skip, fail = results.count("ok"), results.count("skip"), results.count("fail")
         print(f"✓ 完了: 入れた{ok}件 / 既存スキップ{skip}件 / 失敗{fail}件")
