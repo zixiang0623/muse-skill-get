@@ -47,25 +47,24 @@ def download_tree(repo, path, dest):
 def cmd_get(args):
     if args.all:
         index = json.loads(fetch(INDEX_URL))
-        ok = skip = fail = 0
-        for i, x in enumerate(index, 1):
+        from concurrent.futures import ThreadPoolExecutor
+        def one(x):
             dest = pathlib.Path(args.dir).expanduser() / x["name"]
             if dest.exists() and not args.force:
-                skip += 1; continue
-            got = False
+                return "skip"
             for repo, bases in SOURCES:
                 for base in bases:
                     try:
                         data = fetch(f"https://raw.githubusercontent.com/{repo}/main/{base}/{x['name']}/SKILL.md")
                         dest.mkdir(parents=True, exist_ok=True)
                         (dest / "SKILL.md").write_bytes(data)
-                        got = True; break
+                        return "ok"
                     except Exception:
                         pass
-                if got: break
-            if got: ok += 1
-            else: fail += 1
-            if i % 200 == 0: print(f"{i}/{len(index)} ...", flush=True)
+            return "fail"
+        with ThreadPoolExecutor(max_workers=16) as ex:
+            results = list(ex.map(one, index))
+        ok, skip, fail = results.count("ok"), results.count("skip"), results.count("fail")
         print(f"✓ 完了: 入れた{ok}件 / 既存スキップ{skip}件 / 失敗{fail}件")
         return 0
     dest = pathlib.Path(args.dir).expanduser() / args.name
