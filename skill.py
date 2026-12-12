@@ -52,15 +52,20 @@ def cmd_get(args):
             dest = pathlib.Path(args.dir).expanduser() / x["name"]
             if dest.exists() and not args.force:
                 skip += 1; continue
-            repo, path = find_skill(x["name"])
-            if not repo:
-                fail += 1; continue
-            dest.mkdir(parents=True, exist_ok=True)
-            try:
-                download_tree(repo, path, dest); ok += 1
-            except Exception:
-                fail += 1
-            if i % 100 == 0: print(f"{i}/{len(index)} ...")
+            got = False
+            for repo, bases in SOURCES:
+                for base in bases:
+                    try:
+                        data = fetch(f"https://raw.githubusercontent.com/{repo}/main/{base}/{x['name']}/SKILL.md")
+                        dest.mkdir(parents=True, exist_ok=True)
+                        (dest / "SKILL.md").write_bytes(data)
+                        got = True; break
+                    except Exception:
+                        pass
+                if got: break
+            if got: ok += 1
+            else: fail += 1
+            if i % 200 == 0: print(f"{i}/{len(index)} ...", flush=True)
         print(f"✓ 完了: 入れた{ok}件 / 既存スキップ{skip}件 / 失敗{fail}件")
         return 0
     dest = pathlib.Path(args.dir).expanduser() / args.name
