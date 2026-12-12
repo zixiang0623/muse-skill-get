@@ -45,6 +45,24 @@ def download_tree(repo, path, dest):
     return count
 
 def cmd_get(args):
+    if args.name == "--all":
+        index = json.loads(fetch(INDEX_URL))
+        ok = skip = fail = 0
+        for i, x in enumerate(index, 1):
+            dest = pathlib.Path(args.dir).expanduser() / x["name"]
+            if dest.exists() and not args.force:
+                skip += 1; continue
+            repo, path = find_skill(x["name"])
+            if not repo:
+                fail += 1; continue
+            dest.mkdir(parents=True, exist_ok=True)
+            try:
+                download_tree(repo, path, dest); ok += 1
+            except Exception:
+                fail += 1
+            if i % 100 == 0: print(f"{i}/{len(index)} ...")
+        print(f"✓ 完了: 入れた{ok}件 / 既存スキップ{skip}件 / 失敗{fail}件")
+        return 0
     dest = pathlib.Path(args.dir).expanduser() / args.name
     if dest.exists() and not args.force:
         print(f"もう入ってる: {dest}（上書きは --force）"); return 1

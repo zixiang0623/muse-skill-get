@@ -34,7 +34,20 @@ function opt(args, name, def) { const i = args.indexOf(name); return i >= 0 ? ar
 async function main() {
   const [cmd, arg, ...rest] = process.argv.slice(2);
   const dir = opt(rest, '--dir', DEFAULT_DIR).replace(/^~/, os.homedir());
-  if (cmd === 'get') {
+  if (cmd === 'get' && arg === '--all') {
+    const index = await get(INDEX_URL);
+    let ok = 0, skip = 0, fail = 0;
+    for (let i = 0; i < index.length; i++) {
+      const dest = path.join(dir, index[i].name);
+      if (fs.existsSync(dest) && !rest.includes('--force')) { skip++; continue; }
+      const [repo, p] = await findSkill(index[i].name);
+      if (!repo) { fail++; continue; }
+      fs.mkdirSync(dest, { recursive: true });
+      try { await downloadTree(repo, p, dest); ok++; } catch { fail++; }
+      if ((i + 1) % 100 === 0) console.log(`${i + 1}/${index.length} ...`);
+    }
+    console.log(`✓ 完了: 入れた${ok}件 / 既存スキップ${skip}件 / 失敗${fail}件`);
+  } else if (cmd === 'get') {
     const dest = path.join(dir, arg);
     if (fs.existsSync(dest) && !rest.includes('--force')) { console.log(`もう入ってる: ${dest}（上書きは --force）`); process.exit(1); }
     const [repo, p] = await findSkill(arg);

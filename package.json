@@ -1,10 +1,22 @@
 {
   "name": "muse-skill-get",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Museスキル用パッケージマネージャ。skill get <名前> でスキルを入れる",
-  "bin": { "skill": "bin/skill.js" },
-  "files": ["bin", "README.md"],
-  "keywords": ["muse", "agent", "skills", "ai"],
+  "bin": {
+    "skill": "bin/skill.js"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "keywords": [
+    "muse",
+    "agent",
+    "skills",
+    "ai"
+  ],
   "license": "MIT",
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
